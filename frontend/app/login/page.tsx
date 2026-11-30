@@ -65,9 +65,6 @@ export default function LoginPage() {
           </div>
           {error && <div className="rounded-lg border border-sev-critical/30 bg-sev-critical/10 px-3 py-2 text-sm text-sev-critical">{error}</div>}
           <button className="btn-primary w-full" disabled={busy}>{busy ? <Spinner /> : mode === "login" ? "Sign in" : "Create organisation"}</button>
-          {mode === "login" && (
-            <p className="text-center text-xs text-slate-500">Demo seed: owner@acme.example — run <code className="text-slate-400">chimera seed</code></p>
-          )}
         </form>
       </div>
     </div>

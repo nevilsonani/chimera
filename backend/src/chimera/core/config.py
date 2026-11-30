@@ -140,6 +140,35 @@ class Settings(BaseSettings):
     def _upper(cls, value):
         return str(value).upper() if value else "INFO"
 
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def _normalise_db_url(cls, value):
+        """Accept a plain libpq URL (e.g. what Neon hands you) and make it async.
+
+        Managed Postgres providers give ``postgres://`` / ``postgresql://`` with
+        ``?sslmode=require&channel_binding=require``. SQLAlchemy's async engine
+        needs the ``+asyncpg`` driver, and asyncpg does not understand those
+        libpq query params -- SSL is applied via connect_args in the engine
+        builder instead -- so we rewrite the scheme and strip the params here,
+        once, rather than asking the operator to hand-edit the URL.
+        """
+        if not isinstance(value, str):
+            return value
+        url = value.strip()
+        if url.startswith("postgres://"):
+            url = "postgresql+asyncpg://" + url[len("postgres://") :]
+        elif url.startswith("postgresql://"):
+            url = "postgresql+asyncpg://" + url[len("postgresql://") :]
+        if url.startswith("postgresql+asyncpg://") and "?" in url:
+            base, _, query = url.partition("?")
+            kept = [
+                part
+                for part in query.split("&")
+                if part.split("=", 1)[0].lower() not in ("sslmode", "channel_binding", "ssl")
+            ]
+            url = base + (f"?{'&'.join(kept)}" if kept else "")
+        return url
+
     @model_validator(mode="after")
     def _coherence(self) -> Settings:
         if self.budget_warn_ratio >= self.budget_hard_stop_ratio:

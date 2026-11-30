@@ -58,6 +58,24 @@ def create_engine(settings: Settings) -> AsyncEngine:
 
         return engine
 
+    # PostgreSQL (asyncpg). Configured to work out of the box with managed,
+    # connection-pooled providers like Neon / Supabase (PgBouncer in
+    # transaction mode):
+    #   * ssl="prefer" -> uses TLS when the server requires it (Neon does) and
+    #     falls back to plaintext for a local database, so one setting fits both;
+    #   * statement_cache_size=0 + per-connection unique prepared-statement names
+    #     avoid the "prepared statement already exists" errors that PgBouncer's
+    #     transaction pooling otherwise causes;
+    #   * pool_pre_ping + a short recycle tolerate the pooler closing idle
+    #     connections.
+    from uuid import uuid4
+
+    connect_args: dict = {
+        "ssl": "prefer",
+        "statement_cache_size": 0,
+        "prepared_statement_name_func": lambda: f"__chimera_{uuid4().hex}__",
+        "server_settings": {"application_name": settings.service_name},
+    }
     return create_async_engine(
         url,
         echo=settings.db_echo,
@@ -66,7 +84,8 @@ def create_engine(settings: Settings) -> AsyncEngine:
         max_overflow=settings.db_max_overflow,
         pool_timeout=settings.db_pool_timeout,
         pool_pre_ping=True,
-        pool_recycle=1800,
+        pool_recycle=300,
+        connect_args=connect_args,
     )
 
 
