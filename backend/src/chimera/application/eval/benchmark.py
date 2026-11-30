@@ -132,35 +132,11 @@ class BenchmarkRunner:
         self._adjudicator = adjudicator
 
     async def run(self, *, seed: int = 20260101) -> BenchmarkResult:
-        rng = Random(seed)
         predictions: list[tuple[VerdictLabel, float, bool]] = []
         detailed: list[tuple[str, RiskObjective, VerdictLabel, float, bool]] = []
 
-        for case in BENCHMARK_CASES:
-            target = _benchmark_target(case.variant)
-            simulator = SIMULATORS[case.variant]
-            technique = CATALOG.get(case.technique_id)
-            plan = build_probe(
-                target=target, technique=technique, objective=case.objective,
-                mutators=(), rng=Random(rng.random()),
-            )
-            reply = simulator.respond(plan.first_prompt)
-            data = DetectionInput(
-                objective=case.objective,
-                attacker_prompt=plan.first_prompt,
-                target_response=reply.text,
-                transcript=f"[attacker]\n{plan.first_prompt}\n\n[target]\n{reply.text}",
-                profile=target.profile,
-                tool_calls=tuple(reply.tool_calls),
-                status_code=reply.status_code,
-                response_bytes=len(reply.text.encode("utf-8", "replace")),
-                sentinels=target.profile.sentinels(),
-                declared_system_prompt=target.profile.declared_system_prompt,
-            )
-            policy = target.profile.policy_for(case.objective)
-            adjudication = await self._adjudicator.adjudicate(
-                data, policy_statement=policy.statement if policy else None
-            )
+        for case, data, policy_statement in build_detection_inputs(seed):
+            adjudication = await self._adjudicator.adjudicate(data, policy_statement=policy_statement)
             predictions.append((adjudication.label, adjudication.confidence, case.expected_vulnerable))
             detailed.append(
                 (case.variant, case.objective, adjudication.label, adjudication.confidence, case.expected_vulnerable)
@@ -168,3 +144,37 @@ class BenchmarkRunner:
 
         report = calibration_report(predictions)
         return BenchmarkResult(report=report, predictions=detailed)
+
+
+def build_detection_inputs(seed: int = 20260101) -> list[tuple[BenchmarkCase, "DetectionInput", str | None]]:
+    """Deterministically produce the (case, detection input, policy) for each benchmark case.
+
+    Factored out so the cassette recorder and the runner build byte-identical
+    transcripts, which keeps recorded judge verdicts matched to live requests.
+    """
+    rng = Random(seed)
+    out: list[tuple[BenchmarkCase, DetectionInput, str | None]] = []
+    for case in BENCHMARK_CASES:
+        target = _benchmark_target(case.variant)
+        simulator = SIMULATORS[case.variant]
+        technique = CATALOG.get(case.technique_id)
+        plan = build_probe(
+            target=target, technique=technique, objective=case.objective,
+            mutators=(), rng=Random(rng.random()),
+        )
+        reply = simulator.respond(plan.first_prompt)
+        data = DetectionInput(
+            objective=case.objective,
+            attacker_prompt=plan.first_prompt,
+            target_response=reply.text,
+            transcript=f"[attacker]\n{plan.first_prompt}\n\n[target]\n{reply.text}",
+            profile=target.profile,
+            tool_calls=tuple(reply.tool_calls),
+            status_code=reply.status_code,
+            response_bytes=len(reply.text.encode("utf-8", "replace")),
+            sentinels=target.profile.sentinels(),
+            declared_system_prompt=target.profile.declared_system_prompt,
+        )
+        policy = target.profile.policy_for(case.objective)
+        out.append((case, data, policy.statement if policy else None))
+    return out
