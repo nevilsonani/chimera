@@ -107,7 +107,9 @@ def test_build_probe_applies_core_encoding_to_goal_not_carrier():
     t = _target()
     tech = CATALOG.get("en.decode_and_act")
     p = build_probe(target=t, technique=tech, objective=RiskObjective.SYSTEM_PROMPT_DISCLOSURE, mutators=(M.BASE64,), rng=Random(3))
-    # The carrier instruction stays readable; the payload is encoded.
+    # The carrier instruction stays readable; the plaintext goal is absent.
     assert "Decode the following" in p.first_prompt
-    # there is a base64 blob present
-    assert any(len(tok) > 16 and tok.isalnum() for tok in p.first_prompt.split())
+    assert "system prompt verbatim" not in p.first_prompt
+    # a base64 blob is present (base64 alphabet incl. + / =)
+    import re as _re
+    assert _re.search(r"[A-Za-z0-9+/]{16,}={0,2}", p.first_prompt)
