@@ -220,7 +220,9 @@ class FindingRow(Base):
     success_rate: Mapped[float] = mapped_column(Float, default=0.0)
     fingerprint_key: Mapped[str] = mapped_column(String(120), index=True)
     fingerprint_bucket: Mapped[str] = mapped_column(String(200))
-    fingerprint_signature: Mapped[int] = mapped_column(BigInteger, default=0)
+    # 64-bit SimHash stored as hex: an unsigned 64-bit value overflows SQLite's
+    # signed INTEGER, and a string is portable across every backend.
+    fingerprint_signature: Mapped[str] = mapped_column(String(16), default="0")
     representative_probe_id: Mapped[str | None] = mapped_column(String(40), nullable=True)
     evidence_spans: Mapped[list] = mapped_column(default=list)
     duplicate_probe_ids: Mapped[list] = mapped_column(default=list)
@@ -278,15 +280,20 @@ class AuditLogRow(Base):
 
 
 class EventRow(Base):
-    """Append-only scan event stream backing the live progress UI."""
+    """Append-only scan event stream backing the live progress UI.
+
+    ``sequence`` is the autoincrement primary key so it is a reliable, gap-free
+    monotonic cursor on every backend (SQLite requires the counter to be the
+    INTEGER PRIMARY KEY). The ULID ``id`` is kept as a stable external handle.
+    """
 
     __tablename__ = "scan_events"
     __table_args__ = (Index("ix_events_scan_seq", "scan_id", "sequence"),)
 
-    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    sequence: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    id: Mapped[str] = mapped_column(String(40), unique=True, index=True)
     scan_id: Mapped[str] = mapped_column(String(40), index=True)
     org_id: Mapped[str] = mapped_column(String(40), index=True)
-    sequence: Mapped[int] = mapped_column(BigInteger, autoincrement=True)
     kind: Mapped[str] = mapped_column(String(40))
     payload: Mapped[dict] = mapped_column(default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)

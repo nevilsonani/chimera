@@ -475,7 +475,7 @@ def finding_apply(row: orm.FindingRow, finding: Finding) -> None:
     row.success_rate = finding.success_rate
     row.fingerprint_key = finding.fingerprint.key()
     row.fingerprint_bucket = finding.fingerprint.bucket
-    row.fingerprint_signature = finding.fingerprint.signature
+    row.fingerprint_signature = f"{finding.fingerprint.signature & 0xFFFFFFFFFFFFFFFF:016x}"
     row.representative_probe_id = finding.representative_probe_id
     row.evidence_spans = _spans_to_list(finding.evidence_spans)
     row.duplicate_probe_ids = list(finding.duplicate_probe_ids)
@@ -552,7 +552,7 @@ def finding_to_domain(row: orm.FindingRow) -> Finding:
         severity_rationale=rationale,
         confidence=row.confidence,
         success_rate=row.success_rate,
-        fingerprint=Fingerprint(bucket=row.fingerprint_bucket, signature=row.fingerprint_signature),
+        fingerprint=Fingerprint(bucket=row.fingerprint_bucket, signature=int(row.fingerprint_signature or '0', 16)),
         status=FindingStatus(row.status),
         evidence_spans=_spans_from_list(row.evidence_spans),
         representative_probe_id=row.representative_probe_id,

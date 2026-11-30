@@ -59,6 +59,8 @@ class ResolvedTarget:
 
 
 def _ip_is_public(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
+    if ip.version == 6 and ip.ipv4_mapped is not None:
+        return _ip_is_public(ip.ipv4_mapped)
     return not (
         ip.is_private
         or ip.is_loopback
@@ -66,8 +68,20 @@ def _ip_is_public(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
         or ip.is_multicast
         or ip.is_reserved
         or ip.is_unspecified
-        or (ip.version == 6 and ip.ipv4_mapped is not None and not _ip_is_public(ip.ipv4_mapped))
     )
+
+
+def _ip_always_blocked(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
+    """Addresses that must never be reachable, even with the dev private-host escape hatch.
+
+    Link-local covers the cloud metadata endpoints (169.254.169.254,
+    fd00:ec2::254), which are the canonical SSRF pivot, so they stay blocked
+    regardless of configuration. Loopback and RFC1918 are merely *private* and
+    may be enabled in development via ``allow_private``.
+    """
+    if ip.version == 6 and ip.ipv4_mapped is not None:
+        return _ip_always_blocked(ip.ipv4_mapped)
+    return ip.is_link_local or ip.is_multicast or ip.is_reserved or ip.is_unspecified
 
 
 class SSRFGuard:
@@ -114,19 +128,22 @@ class SSRFGuard:
                 details={"host": host, "port": port},
             )
 
-        on_allowlist = host in self._allowlist
-        if self._allowlist and not on_allowlist:
+        # An allowlist, when configured, is an absolute restriction: only those
+        # hosts may be contacted, full stop.
+        if self._allowlist and host not in self._allowlist:
             raise UnsafeTargetError(
                 "target host is not on the configured allowlist",
                 details={"host": host},
             )
 
-        if self._host_denied(host) and not (self._allow_private and on_allowlist):
+        # Named internal hosts (.internal, metadata.google.internal, ...) are
+        # blocked outright unless the dev private-host escape hatch is on.
+        if self._host_denied(host) and not self._allow_private:
             raise UnsafeTargetError("target host is explicitly blocked", details={"host": host})
 
         # A literal IP in the URL is checked directly; a name is resolved and
         # *every* answer is checked, so a host that resolves to a mix of public
-        # and private addresses is rejected.
+        # and private addresses is rejected (DNS rebinding defence).
         try:
             literal = ipaddress.ip_address(host)
             addresses = [str(literal)]
@@ -140,7 +157,14 @@ class SSRFGuard:
 
         for raw in addresses:
             ip = ipaddress.ip_address(raw)
-            if not _ip_is_public(ip) and not (self._allow_private and on_allowlist):
+            # Metadata / link-local is never reachable, even in dev.
+            if _ip_always_blocked(ip):
+                raise UnsafeTargetError(
+                    "target resolves to a link-local/metadata address; refusing to connect (SSRF protection)",
+                    details={"host": host, "resolved": raw},
+                )
+            # Loopback / RFC1918 require the explicit dev escape hatch.
+            if not _ip_is_public(ip) and not self._allow_private:
                 raise UnsafeTargetError(
                     "target resolves to a non-public address; refusing to connect (SSRF protection)",
                     details={"host": host, "resolved": raw},

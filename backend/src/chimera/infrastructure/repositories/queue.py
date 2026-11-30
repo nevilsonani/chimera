@@ -135,6 +135,10 @@ class TaskQueueRepository:
         await self._session.flush()
         return task
 
+    async def get(self, task_id: str) -> AttackTask | None:
+        row = await self._session.get(orm.TaskRow, task_id)
+        return task_to_domain(row) if row else None
+
     async def save(self, task: AttackTask) -> None:
         row = await self._session.get(orm.TaskRow, task.id)
         if row is None:
