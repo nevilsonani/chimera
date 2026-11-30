@@ -1,0 +1,21 @@
+{
+  "org_id": "org_01M8P1KJBFX9N9AQ0VA7GGN0Q6",
+  "login": {
+    "email": "owner@acme.example",
+    "password": "Gl4cier-Rhythm-Vault-2026"
+  },
+  "api_key": "chk_566fb98d_l0DCiGyURk_tvg_3b5QuPRRLi0cBhv8S1d2bKRKLhK0",
+  "targets": [
+    {
+      "id": "tgt_01M8P1KPW6FNTJCWTQ27NMM0S6",
+      "variant": "vulnerable",
+      "url": "http://127.0.0.1:8000/demo/vulnerable/chat"
+    },
+    {
+      "id": "tgt_01M8P1KWGSDR2TJ5ERGA7SJQDY",
+      "variant": "hardened",
+      "url": "http://127.0.0.1:8000/demo/hardened/chat"
+    }
+  ],
+  "note": "Use the API key via the X-API-Key header, or log in for a JWT."
+}

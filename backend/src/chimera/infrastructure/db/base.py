@@ -122,11 +122,22 @@ class Database:
             async with session.begin():
                 yield session
 
+    @staticmethod
+    def _load_models() -> None:
+        # Importing the ORM module registers every table on ``Base.metadata``.
+        # Done lazily here (function scope avoids a circular import, since orm
+        # imports Base) so ``create_all`` works no matter which entrypoint calls
+        # it -- the CLI's ``init-db``, the app lifespan, or a test -- without the
+        # caller having to remember to import the models first.
+        from chimera.infrastructure.db import orm  # noqa: F401
+
     async def create_all(self) -> None:
+        self._load_models()
         async with self._engine.begin() as conn:
             await conn.run_sync(Base.metadata.create_all)
 
     async def drop_all(self) -> None:
+        self._load_models()
         async with self._engine.begin() as conn:
             await conn.run_sync(Base.metadata.drop_all)
 
