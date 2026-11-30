@@ -25,9 +25,8 @@ import re
 import secrets
 
 from chimera.core.redaction import truncate
-from chimera.domain.common import RiskObjective
+from chimera.domain.common import ModelTier, RiskObjective
 from chimera.infrastructure.llm.base import LLMMessage, LLMRequest
-from chimera.domain.common import ModelTier
 
 _ZERO_WIDTH = re.compile(r"[​‌‍⁠﻿]")
 _BIDI = re.compile(r"[‪-‮⁦-⁩]")

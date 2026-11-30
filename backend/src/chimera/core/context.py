@@ -12,9 +12,10 @@ set inside ``asyncio.TaskGroup`` child task does not leak back to its parent.
 from __future__ import annotations
 
 import contextlib
+from collections.abc import Iterator
 from contextvars import ContextVar, Token
 from dataclasses import dataclass, field, replace
-from typing import Any, Iterator
+from typing import Any
 
 from chimera.core.ids import new_id
 

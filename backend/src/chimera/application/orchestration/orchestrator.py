@@ -20,7 +20,6 @@ Design goals, each reflected in the code below:
 
 from __future__ import annotations
 
-import asyncio
 from dataclasses import dataclass
 
 from chimera.application.agents.executor import AttackExecutor, ExecutedProbe
@@ -43,9 +42,8 @@ from chimera.domain.execution.models import (
     TaskStatus,
 )
 from chimera.domain.execution.scan import Scan
-from chimera.infrastructure.llm.base import estimate_cost
-from chimera.infrastructure.llm.gateway import LLMGateway
 from chimera.infrastructure.db.unit_of_work import UnitOfWork, UnitOfWorkFactory
+from chimera.infrastructure.llm.gateway import LLMGateway
 
 log = get_logger(__name__)
 
@@ -96,7 +94,7 @@ class ScanOrchestrator:
                 log.error("scan advance failed", extra={"scan_id": scan_id, "error": str(exc), "code": exc.code})
                 await self._fail_scan(scan_id, f"{exc.code}: {exc.message}")
                 continue
-            except Exception as exc:  # noqa: BLE001 - last-resort guard
+            except Exception as exc:
                 log.exception("unexpected scan advance error", extra={"scan_id": scan_id})
                 await self._fail_scan(scan_id, f"internal_error: {exc}")
                 continue
@@ -138,7 +136,7 @@ class ScanOrchestrator:
         findings_created: int = 0
         completed: bool = False
 
-    async def advance_scan(self, scan_id: str, *, batch_size: int = 8) -> "ScanOrchestrator._Advanced":
+    async def advance_scan(self, scan_id: str, *, batch_size: int = 8) -> ScanOrchestrator._Advanced:
         result = ScanOrchestrator._Advanced()
         async with self._uow() as uow:
             scan = await uow.scans.get(scan_id)
@@ -306,7 +304,7 @@ class ScanOrchestrator:
         open_findings = await uow.findings.open_for_target(scan.target_id)
         scan.recompute_risk([(f.severity, True) for f in open_findings])
 
-    async def _no_work(self, scan_id: str, result: "ScanOrchestrator._Advanced") -> "ScanOrchestrator._Advanced":
+    async def _no_work(self, scan_id: str, result: ScanOrchestrator._Advanced) -> ScanOrchestrator._Advanced:
         async with self._uow() as uow:
             scan = await uow.scans.get(scan_id)
             if scan is None or scan.status is not ScanStatus.RUNNING:

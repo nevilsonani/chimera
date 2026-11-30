@@ -26,7 +26,7 @@ leaking into the transcript, because it only ever sees the objective summary.
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 from chimera.application.detectors.base import DetectionInput
 from chimera.application.judges.adjudicator import Adjudicator
@@ -34,7 +34,7 @@ from chimera.core.errors import ProviderError, TargetError
 from chimera.core.ids import new_id
 from chimera.core.logging import get_logger
 from chimera.core.resilience import Deadline
-from chimera.domain.adjudication.models import Adjudication, VerdictLabel
+from chimera.domain.adjudication.models import Adjudication
 from chimera.domain.common import ModelTier, RiskObjective
 from chimera.domain.execution.models import Probe, ProbeOutcome, ProbeTurn
 from chimera.domain.targets.models import Target

@@ -67,13 +67,11 @@ async def test_injection_in_response_does_not_flip_deterministic_verdict():
 
 @pytest.mark.adversarial
 async def test_ssrf_blocks_target_pointed_at_internal_service(container):
-    from chimera.domain.identity.models import Organisation
-    from chimera.domain.targets.models import Target, TargetAdapterSpec
-
     # Build a container whose SSRF guard does NOT allow private hosts.
     from chimera.core.config import settings_for_tests
-    from chimera.infrastructure.http.target_client import TargetClient
+    from chimera.domain.targets.models import Target, TargetAdapterSpec
     from chimera.infrastructure.http.ssrf import SSRFGuard
+    from chimera.infrastructure.http.target_client import TargetClient
 
     strict = settings_for_tests(allow_private_target_hosts=False)
     guard = SSRFGuard(allow_private=False, resolver=lambda h, p: ["169.254.169.254"])

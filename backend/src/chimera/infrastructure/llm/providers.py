@@ -109,7 +109,7 @@ class ReplayProvider(_TierMixin):
         settings: Settings,
         *,
         cassette_dir: Path | None = None,
-        upstream: "_TierMixin | None" = None,
+        upstream: _TierMixin | None = None,
     ) -> None:
         self.settings = settings
         self._dir = cassette_dir or Path(settings.replay_cassette_dir)

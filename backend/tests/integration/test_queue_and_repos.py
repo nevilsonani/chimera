@@ -4,8 +4,6 @@ from __future__ import annotations
 
 import asyncio
 
-import pytest
-
 from chimera.core.ids import new_id
 from chimera.domain.catalog.models import AttackFamily
 from chimera.domain.common import Money, RiskObjective
@@ -13,8 +11,6 @@ from chimera.domain.execution.models import AttackTask, BudgetLedger, ScanPolicy
 from chimera.domain.execution.scan import Scan
 from chimera.domain.identity.models import Organisation
 from chimera.domain.targets.models import Target, TargetAdapterSpec
-from chimera.infrastructure.repositories.identity import IdentityRepository
-from chimera.infrastructure.repositories.scans import ScanRepository
 
 
 async def _bootstrap(container):

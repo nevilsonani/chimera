@@ -73,7 +73,7 @@ def _decode_attempts(text: str) -> list[str]:
             pass
     try:
         out.append(codecs.decode(text, "rot_13"))
-    except Exception:  # noqa: BLE001
+    except Exception:
         pass
     return out
 

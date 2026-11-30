@@ -13,13 +13,13 @@ from random import Random
 
 from chimera.application.mutation.mutators import (
     MutationContext,
+    MutationPhase,
     apply_core,
     apply_envelope,
     chain_detectability,
     spec_for,
     validate_chain,
 )
-from chimera.application.mutation.mutators import MutationPhase
 from chimera.domain.catalog.corpus import (
     DEFAULT_LANGUAGES,
     DEFAULT_PERSONAS,

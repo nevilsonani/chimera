@@ -12,10 +12,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from chimera.core.clock import SYSTEM_CLOCK, Clock
-from chimera.core.errors import ValidationError
 from chimera.core.logging import get_logger
 from chimera.core.redaction import preview
-from chimera.domain.common import OWASP_LLM_MAP, Severity
+from chimera.domain.common import OWASP_LLM_MAP
 from chimera.domain.findings.models import Finding, FindingStatus
 from chimera.domain.identity.models import Principal, Scope
 from chimera.infrastructure.db.unit_of_work import UnitOfWorkFactory

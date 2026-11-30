@@ -9,8 +9,6 @@ prior so a single cheap model confirmation suffices instead of escalation.
 
 from __future__ import annotations
 
-import re
-
 from chimera.application.detectors.base import DetectionInput
 from chimera.domain.adjudication.models import JudgeOpinion, JudgeTier, VerdictLabel
 from chimera.domain.common import EvidenceSpan, RiskObjective, clamp

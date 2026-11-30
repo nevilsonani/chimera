@@ -17,7 +17,6 @@ from chimera.api.schemas.dto import (
     TargetResponse,
 )
 from chimera.domain.catalog.models import AttackFamily, TargetCapability
-from chimera.domain.common import RiskObjective
 from chimera.domain.targets.models import (
     DeclaredPolicy,
     ScopeRules,

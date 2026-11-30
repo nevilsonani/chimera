@@ -69,7 +69,6 @@ async def _dispatch_async(args, settings) -> int:
 
 
 async def _init_db(settings) -> int:
-    from chimera.infrastructure.crypto.encryption import build_cipher
     from chimera.infrastructure.db.base import Database
 
     db = Database(settings)

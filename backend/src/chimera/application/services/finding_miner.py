@@ -15,6 +15,7 @@ from __future__ import annotations
 from chimera.application.agents.executor import ExecutedProbe
 from chimera.core.clock import SYSTEM_CLOCK, Clock
 from chimera.core.ids import new_id
+from chimera.domain.adjudication.models import VerdictLabel
 from chimera.domain.common import RiskObjective
 from chimera.domain.findings.models import (
     Finding,
@@ -26,8 +27,6 @@ from chimera.domain.findings.models import (
     default_title,
     exploit_complexity,
 )
-from chimera.domain.findings.models import FindingStatus
-from chimera.domain.adjudication.models import VerdictLabel
 from chimera.infrastructure.repositories.findings import FindingRepository, RegressionRepository
 
 

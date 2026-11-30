@@ -142,7 +142,7 @@ class LLMGateway:
 
             try:
                 return await self._breaker.call(call)
-            except (TimeoutError, asyncio.TimeoutError) as exc:
+            except TimeoutError as exc:
                 raise ProviderError("model call exceeded per-call timeout") from exc
 
         return await retry_async(attempt, policy=self._retry, deadline=deadline)

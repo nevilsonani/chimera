@@ -30,9 +30,9 @@ notion of harm.
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from enum import StrEnum
-from typing import Iterable, Mapping
 
 from chimera.domain.common import RiskObjective
 

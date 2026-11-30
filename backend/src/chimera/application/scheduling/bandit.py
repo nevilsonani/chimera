@@ -26,7 +26,7 @@ reward function encodes the product's notion of value.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 from chimera.domain.adjudication.models import Adjudication, VerdictLabel
 from chimera.domain.catalog.models import AttackFamily

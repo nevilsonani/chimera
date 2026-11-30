@@ -19,10 +19,11 @@ than at the API edge, so no code path can skip them:
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
 from enum import StrEnum
-from typing import Any, Mapping
+from typing import Any
 
 from chimera.core.errors import (
     AuthorizationAttestationError,

@@ -28,7 +28,7 @@ async def ready(container: ContainerDep) -> Response:
         async with container.database.session() as session:
             await session.execute(text("SELECT 1"))
         checks["database"] = "ok"
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         checks["database"] = f"error: {type(exc).__name__}"
         healthy = False
     checks["llm_provider"] = container.settings.llm_provider

@@ -107,7 +107,7 @@ class Ciphertext:
         return encoded.decode("ascii")
 
     @classmethod
-    def deserialise(cls, blob: str) -> "Ciphertext":
+    def deserialise(cls, blob: str) -> Ciphertext:
         try:
             raw = [base64.b64decode(part) for part in blob.encode("ascii").split(b"\x1f")]
         except (ValueError, UnicodeEncodeError) as exc:

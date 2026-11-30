@@ -8,7 +8,7 @@ that gets logged, serialised to the API, or held in memory across a scan.
 
 from __future__ import annotations
 
-from sqlalchemy import and_, func, select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from chimera.core.errors import NotFoundError

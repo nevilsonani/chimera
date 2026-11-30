@@ -11,7 +11,7 @@ from datetime import UTC, datetime
 
 from chimera.domain.adjudication.models import VerdictLabel
 from chimera.domain.catalog.models import AttackFamily, MutationOperator, TargetCapability
-from chimera.domain.common import EvidenceSpan, Money, RiskObjective, Severity
+from chimera.domain.common import EvidenceSpan, RiskObjective, Severity
 from chimera.domain.execution.models import (
     AttackTask,
     Probe,

@@ -26,13 +26,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 from random import Random
 
+from chimera.application.mutation.probe_builder import sample_mutation_chain
 from chimera.core.ids import new_id
-from chimera.domain.catalog.models import AttackTechnique, TechniqueCatalog
 from chimera.domain.catalog.corpus import CATALOG
+from chimera.domain.catalog.models import AttackTechnique, TechniqueCatalog
 from chimera.domain.common import RiskObjective
 from chimera.domain.execution.models import AttackTask, ScanPolicy
 from chimera.domain.targets.models import Target
-from chimera.application.mutation.probe_builder import sample_mutation_chain
 
 
 @dataclass(frozen=True, slots=True)

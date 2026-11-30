@@ -8,7 +8,6 @@ assert hard numbers.
 
 from __future__ import annotations
 
-import asyncio
 from collections.abc import AsyncIterator
 
 import pytest
@@ -49,8 +48,8 @@ async def seeded(container) -> dict:
         org_name="Test Org", slug="test-org", admin_email=DEMO_EMAIL, password=DEMO_PASSWORD,
     )
     principal = user.to_principal()
-    from chimera.seed.demo_seed import _demo_adapter, _demo_profile
     from chimera.domain.targets.models import ScopeRules
+    from chimera.seed.demo_seed import _demo_adapter, _demo_profile
 
     targets = {}
     for variant in ("vulnerable", "hardened"):

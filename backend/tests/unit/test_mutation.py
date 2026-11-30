@@ -10,8 +10,6 @@ import pytest
 from chimera.application.mutation.mutators import (
     MutationContext,
     MutationPhase,
-    apply_core,
-    apply_envelope,
     chain_detectability,
     mutate_base64,
     mutate_zero_width,

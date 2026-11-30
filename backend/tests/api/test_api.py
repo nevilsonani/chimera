@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import httpx
-import pytest
 
 
 async def test_health_and_ready(api: httpx.AsyncClient):

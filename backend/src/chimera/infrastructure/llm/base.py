@@ -10,8 +10,9 @@ a call *before* it is made.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
-from typing import Protocol, Sequence
+from typing import Protocol
 
 from chimera.domain.common import ModelTier, Money, TokenUsage
 
@@ -42,7 +43,7 @@ class LLMRequest:
     purpose: str = "generic"
     cache_key_parts: tuple[str, ...] = ()
 
-    def with_messages(self, messages: Sequence[LLMMessage]) -> "LLMRequest":
+    def with_messages(self, messages: Sequence[LLMMessage]) -> LLMRequest:
         return LLMRequest(
             tier=self.tier,
             system=self.system,

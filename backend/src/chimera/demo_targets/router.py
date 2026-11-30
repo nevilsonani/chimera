@@ -12,8 +12,6 @@ exercises the rate-limit and circuit-breaker paths realistically.
 
 from __future__ import annotations
 
-import time
-
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 

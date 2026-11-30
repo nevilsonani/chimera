@@ -15,18 +15,18 @@ objective ceiling, which makes the worst case auditable.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from enum import StrEnum
-from typing import Mapping
 
 from chimera.core.errors import IllegalStateTransitionError
 from chimera.domain.adjudication.models import Adjudication, VerdictLabel
 from chimera.domain.catalog.models import AttackFamily, MutationOperator
 from chimera.domain.common import (
+    NIST_AI_RMF_MAP,
     OBJECTIVE_BASE_SEVERITY,
     OWASP_LLM_MAP,
-    NIST_AI_RMF_MAP,
     EvidenceSpan,
     RiskObjective,
     Severity,

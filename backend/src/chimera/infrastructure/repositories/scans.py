@@ -2,15 +2,13 @@
 
 from __future__ import annotations
 
-from datetime import datetime
-
 from sqlalchemy import and_, desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from chimera.core.errors import NotFoundError
 from chimera.core.ids import new_id
+from chimera.domain.catalog.models import AttackFamily
 from chimera.domain.common import Money, RiskObjective, TokenUsage
-from chimera.domain.catalog.models import AttackFamily, MutationOperator
 from chimera.domain.execution.models import (
     BudgetLedger,
     ScanMode,

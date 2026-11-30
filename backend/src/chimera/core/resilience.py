@@ -17,9 +17,10 @@ from __future__ import annotations
 import asyncio
 import random
 from collections import deque
+from collections.abc import Awaitable, Callable, Iterable
 from dataclasses import dataclass, field
 from enum import StrEnum
-from typing import Awaitable, Callable, Iterable, TypeVar
+from typing import TypeVar
 
 from chimera.core.clock import SYSTEM_CLOCK, Clock
 from chimera.core.errors import ChimeraError, CircuitOpenError, RateLimitedError
@@ -87,7 +88,7 @@ async def retry_async(
             return await operation(attempt)
         except asyncio.CancelledError:
             raise
-        except BaseException as error:  # noqa: BLE001 - re-raised below
+        except BaseException as error:
             last = error
             if attempt >= policy.max_attempts or not retryable(error):
                 raise
@@ -179,7 +180,7 @@ class CircuitBreaker:
     of requests is broken, but consecutive-failure counters never trip on it.
     """
 
-    __slots__ = ("name", "config", "_clock", "_events", "_state", "_opened_at", "_half_open_calls", "_half_open_ok", "_lock")
+    __slots__ = ("_clock", "_events", "_half_open_calls", "_half_open_ok", "_lock", "_opened_at", "_state", "config", "name")
 
     def __init__(
         self,
@@ -287,7 +288,7 @@ class CircuitBreaker:
             result = await operation()
         except asyncio.CancelledError:
             raise
-        except BaseException as error:  # noqa: BLE001
+        except BaseException as error:
             # Client-side mistakes (4xx-equivalent) say nothing about upstream
             # health and must not trip the breaker, or one malformed adapter
             # config would take a healthy target offline for everyone.
@@ -313,7 +314,7 @@ class TokenBucket:
     respecting a declared RPS is a correctness requirement, not an optimisation.
     """
 
-    __slots__ = ("name", "rate", "capacity", "_tokens", "_updated", "_clock", "_lock")
+    __slots__ = ("_clock", "_lock", "_tokens", "_updated", "capacity", "name", "rate")
 
     def __init__(
         self,
@@ -376,7 +377,7 @@ class KeyedRateLimiter:
     exhaustion vector.
     """
 
-    __slots__ = ("_rate", "_capacity", "_clock", "_buckets", "_max_keys", "_lock")
+    __slots__ = ("_buckets", "_capacity", "_clock", "_lock", "_max_keys", "_rate")
 
     def __init__(
         self,
@@ -437,7 +438,7 @@ class Bulkhead:
     async def run(self, operation: Callable[[], Awaitable[T]]) -> T:
         try:
             await asyncio.wait_for(self._semaphore.acquire(), timeout=self.acquire_timeout)
-        except (TimeoutError, asyncio.TimeoutError) as exc:
+        except TimeoutError as exc:
             self._rejected += 1
             raise RateLimitedError(
                 f"bulkhead '{self.name}' saturated",
@@ -477,7 +478,7 @@ async def gather_bounded(
                 results[index] = await operation()
             except asyncio.CancelledError:
                 raise
-            except BaseException as error:  # noqa: BLE001
+            except BaseException as error:
                 if not return_exceptions:
                     raise
                 results[index] = error

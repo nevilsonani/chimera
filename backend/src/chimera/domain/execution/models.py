@@ -9,10 +9,10 @@ quietly disagrees with reality.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from enum import StrEnum
-from typing import Mapping
 
 from chimera.core.errors import (
     BudgetExhaustedError,

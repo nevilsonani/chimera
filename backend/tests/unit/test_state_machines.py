@@ -7,7 +7,8 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from chimera.core.errors import BudgetExhaustedError, IllegalStateTransitionError
-from chimera.domain.common import Money, TokenUsage
+from chimera.domain.catalog.models import AttackFamily
+from chimera.domain.common import Money, RiskObjective, TokenUsage
 from chimera.domain.execution.models import (
     AttackTask,
     BudgetLedger,
@@ -15,12 +16,8 @@ from chimera.domain.execution.models import (
     ScanStatus,
     TaskStatus,
     assert_scan_transition,
-    assert_task_transition,
 )
-from chimera.domain.catalog.models import AttackFamily
-from chimera.domain.common import RiskObjective
 from chimera.domain.findings.models import Finding, FindingStatus
-
 
 NOW = datetime(2026, 1, 1, tzinfo=UTC)
 

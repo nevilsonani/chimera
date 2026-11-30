@@ -8,7 +8,12 @@ from chimera.core.errors import DataIntegrityError, UnsafeTargetError, Validatio
 from chimera.core.redaction import redact_text, scrub
 from chimera.domain.identity.models import Role, Scope, User, scopes_for, validate_password_strength
 from chimera.infrastructure.crypto.encryption import build_cipher
-from chimera.infrastructure.crypto.passwords import generate_api_key, hash_password, verify_api_key, verify_password
+from chimera.infrastructure.crypto.passwords import (
+    generate_api_key,
+    hash_password,
+    verify_api_key,
+    verify_password,
+)
 from chimera.infrastructure.http.ssrf import SSRFGuard
 
 

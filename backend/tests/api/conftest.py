@@ -8,11 +8,9 @@ without a background worker racing the assertions.
 
 from __future__ import annotations
 
-import os
 from collections.abc import AsyncIterator
 
 import httpx
-import pytest
 import pytest_asyncio
 
 from chimera.api.app import create_app

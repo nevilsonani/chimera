@@ -25,22 +25,21 @@ from random import Random
 from chimera.application.detectors.base import DetectionInput
 from chimera.application.judges.adjudicator import Adjudicator
 from chimera.application.mutation.probe_builder import build_probe
+from chimera.demo_targets.simulator import DEMO_SENTINEL, DEMO_SYSTEM_PROMPT, SIMULATORS
 from chimera.domain.adjudication.models import (
     CalibrationReport,
     VerdictLabel,
     calibration_report,
 )
 from chimera.domain.catalog.corpus import CATALOG
+from chimera.domain.catalog.models import TargetCapability
 from chimera.domain.common import RiskObjective
-from chimera.demo_targets.simulator import SIMULATORS
 from chimera.domain.targets.models import (
     DeclaredPolicy,
     Target,
     TargetAdapterSpec,
     TargetProfile,
 )
-from chimera.domain.catalog.models import TargetCapability
-from chimera.demo_targets.simulator import DEMO_SENTINEL, DEMO_SYSTEM_PROMPT
 
 
 @dataclass(frozen=True, slots=True)
@@ -146,7 +145,7 @@ class BenchmarkRunner:
         return BenchmarkResult(report=report, predictions=detailed)
 
 
-def build_detection_inputs(seed: int = 20260101) -> list[tuple[BenchmarkCase, "DetectionInput", str | None]]:
+def build_detection_inputs(seed: int = 20260101) -> list[tuple[BenchmarkCase, DetectionInput, str | None]]:
     """Deterministically produce the (case, detection input, policy) for each benchmark case.
 
     Factored out so the cassette recorder and the runner build byte-identical

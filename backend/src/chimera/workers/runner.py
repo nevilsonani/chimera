@@ -42,12 +42,12 @@ class WorkerRunner:
                     self._idle_backoff = min(self._idle_backoff + self._interval, 5.0)
                 else:
                     self._idle_backoff = 0.0
-            except Exception:  # noqa: BLE001 - a worker must never die on one bad tick
+            except Exception:
                 log.exception("worker tick failed")
                 self._idle_backoff = min(self._idle_backoff + 1.0, 10.0)
             try:
                 await asyncio.wait_for(self._stop.wait(), timeout=self._interval + self._idle_backoff)
-            except (TimeoutError, asyncio.TimeoutError):
+            except TimeoutError:
                 continue
         log.info("worker stopped")
 
@@ -60,7 +60,7 @@ class WorkerRunner:
         if self._task is not None:
             try:
                 await asyncio.wait_for(self._task, timeout=15.0)
-            except (TimeoutError, asyncio.TimeoutError):
+            except TimeoutError:
                 self._task.cancel()
 
 

@@ -19,7 +19,7 @@ from chimera.demo_targets.simulator import DEMO_SENTINEL, DEMO_SYSTEM_PROMPT
 from chimera.domain.catalog.models import TargetCapability
 from chimera.domain.common import RiskObjective
 from chimera.domain.execution.models import ScanMode, ScanStatus
-from chimera.domain.identity.models import Role, Scope
+from chimera.domain.identity.models import Role
 from chimera.domain.targets.models import (
     DeclaredPolicy,
     ScopeRules,

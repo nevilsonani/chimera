@@ -94,7 +94,7 @@ class ErrorHandlingMiddleware(BaseHTTPMiddleware):
                 },
                 headers=headers,
             )
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             log.exception("unhandled exception")
             message = str(exc) if self._debug else "an unexpected error occurred"
             return JSONResponse(

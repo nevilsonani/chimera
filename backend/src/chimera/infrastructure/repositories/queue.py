@@ -20,8 +20,6 @@ task that poisons its worker eventually dead-letters instead of looping forever.
 
 from __future__ import annotations
 
-from datetime import datetime
-
 from sqlalchemy import and_, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -74,7 +72,6 @@ class TaskQueueRepository:
         return await self._claim_sqlite(scan_id, owner, lease_seconds, now)
 
     async def _claim_postgres(self, scan_id, owner, lease_seconds, now) -> AttackTask | None:  # pragma: no cover - needs PG
-        from datetime import timedelta
 
         subq = (
             select(orm.TaskRow.id)

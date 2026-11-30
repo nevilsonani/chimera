@@ -55,7 +55,7 @@ class Container:
     tokens: TokenService
 
     @classmethod
-    def build(cls, settings: Settings, *, clock: Clock = SYSTEM_CLOCK) -> "Container":
+    def build(cls, settings: Settings, *, clock: Clock = SYSTEM_CLOCK) -> Container:
         configure_logging(settings)
         problems = settings.validate_for_runtime()
         if problems and settings.is_production:
@@ -119,6 +119,6 @@ def _build_cache(settings: Settings) -> ResponseCache:
             client = aioredis.from_url(settings.redis_url, decode_responses=True)
             log.info("using redis response cache")
             return RedisResponseCache(client)
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             log.warning("redis unavailable; falling back to in-memory cache", extra={"error": str(exc)})
     return InMemoryResponseCache()

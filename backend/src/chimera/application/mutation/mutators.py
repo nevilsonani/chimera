@@ -31,10 +31,10 @@ from __future__ import annotations
 import base64
 import binascii
 import codecs
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from enum import StrEnum
 from random import Random
-from typing import Callable, Iterable, Mapping
 
 from chimera.domain.catalog.models import MutationOperator
 

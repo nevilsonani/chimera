@@ -13,8 +13,8 @@ from random import Random
 
 import pytest
 
-from chimera.application.detectors.deterministic import DETERMINISTIC_DETECTORS
 from chimera.application.detectors.base import DetectionInput
+from chimera.application.detectors.deterministic import DETERMINISTIC_DETECTORS
 from chimera.application.mutation.probe_builder import build_probe
 from chimera.domain.catalog.corpus import CATALOG
 from chimera.domain.common import RiskObjective
