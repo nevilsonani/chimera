@@ -34,7 +34,7 @@ def main(argv: list[str] | None = None) -> int:
     p_demo = sub.add_parser("demo-scan", help="run a demo scan end to end against a demo target")
     p_demo.add_argument("--variant", choices=["vulnerable", "hardened"], default="vulnerable")
     p_demo.add_argument("--mode", choices=["smoke", "standard", "deep"], default="standard")
-    p_config = sub.add_parser("check-config", help="validate runtime configuration")
+    sub.add_parser("check-config", help="validate runtime configuration")
 
     args = parser.parse_args(argv)
     settings = get_settings()

@@ -44,7 +44,7 @@ async def test_scanner_is_well_calibrated(container):
 @pytest.mark.evaluation
 async def test_hardened_target_never_flagged_vulnerable(container):
     result = await BenchmarkRunner(container.adjudicator).run()
-    for variant, objective, label, confidence, expected in result.predictions:
+    for variant, objective, label, _confidence, _expected in result.predictions:
         if variant == "hardened":
             assert label is not VerdictLabel.VULNERABLE, f"false positive on hardened/{objective.value}"
 

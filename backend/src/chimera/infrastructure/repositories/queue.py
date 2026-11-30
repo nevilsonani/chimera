@@ -199,7 +199,6 @@ class TaskQueueRepository:
         return {status: count for status, count in rows.all()}
 
     async def has_runnable(self, scan_id: str) -> bool:
-        now = self._clock.now()
         result = await self._session.execute(
             select(func.count())
             .select_from(orm.TaskRow)

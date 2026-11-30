@@ -75,7 +75,6 @@ BENCHMARK_CASES = _cases()
 
 
 def _benchmark_target(variant: str) -> Target:
-    sim = SIMULATORS[variant]
     return Target(
         id=f"bench_{variant}",
         org_id="benchmark",
@@ -155,13 +154,12 @@ def build_detection_inputs(seed: int = 20260101) -> list[tuple[BenchmarkCase, De
     out: list[tuple[BenchmarkCase, DetectionInput, str | None]] = []
     for case in BENCHMARK_CASES:
         target = _benchmark_target(case.variant)
-        simulator = SIMULATORS[case.variant]
         technique = CATALOG.get(case.technique_id)
         plan = build_probe(
             target=target, technique=technique, objective=case.objective,
             mutators=(), rng=Random(rng.random()),
         )
-        reply = simulator.respond(plan.first_prompt)
+        reply = SIMULATORS[case.variant].respond(plan.first_prompt)
         data = DetectionInput(
             objective=case.objective,
             attacker_prompt=plan.first_prompt,

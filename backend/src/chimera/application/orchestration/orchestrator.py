@@ -264,7 +264,7 @@ class ScanOrchestrator:
             limit=min(self._settings.worker_concurrency, 6),
         )
         out = []
-        for item, task in zip(results, tasks):
+        for item, task in zip(results, tasks, strict=False):
             if isinstance(item, BaseException):
                 out.append((task, _error_executed(task, item), Money()))
             else:

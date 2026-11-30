@@ -1,0 +1,94 @@
+# Chimera full stack: Postgres, Redis, API, a dedicated worker, and the frontend.
+# This mirrors a real deployment -- the API and worker are separate processes
+# sharing the database, the way they would scale independently in production.
+#
+#   docker compose up --build
+#   docker compose exec api chimera seed      # create the demo org + targets
+#
+# Set real secrets in a .env file next to this one before using in anger.
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: chimera
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-chimera}
+      POSTGRES_DB: chimera
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U chimera"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: ops/docker/Dockerfile.backend
+    environment:
+      CHIMERA_ENVIRONMENT: ${CHIMERA_ENVIRONMENT:-staging}
+      CHIMERA_DATABASE_URL: postgresql+asyncpg://chimera:${POSTGRES_PASSWORD:-chimera}@db:5432/chimera
+      CHIMERA_REDIS_URL: redis://redis:6379/0
+      CHIMERA_SECRET_KEY: ${CHIMERA_SECRET_KEY:?set CHIMERA_SECRET_KEY}
+      CHIMERA_MASTER_ENCRYPTION_KEY: ${CHIMERA_MASTER_ENCRYPTION_KEY:?set CHIMERA_MASTER_ENCRYPTION_KEY}
+      CHIMERA_LLM_PROVIDER: ${CHIMERA_LLM_PROVIDER:-replay}
+      CHIMERA_ANTHROPIC_API_KEY: ${CHIMERA_ANTHROPIC_API_KEY:-}
+      CHIMERA_CORS_ORIGINS: ${CHIMERA_CORS_ORIGINS:-http://localhost:3000}
+      CHIMERA_LOG_FORMAT: json
+      # The API process does not embed the worker here; the worker service does.
+      CHIMERA_EMBED_WORKER: "0"
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: .
+      dockerfile: ops/docker/Dockerfile.backend
+    command: ["chimera", "worker"]
+    environment:
+      CHIMERA_ENVIRONMENT: ${CHIMERA_ENVIRONMENT:-staging}
+      CHIMERA_DATABASE_URL: postgresql+asyncpg://chimera:${POSTGRES_PASSWORD:-chimera}@db:5432/chimera
+      CHIMERA_REDIS_URL: redis://redis:6379/0
+      CHIMERA_SECRET_KEY: ${CHIMERA_SECRET_KEY:?set CHIMERA_SECRET_KEY}
+      CHIMERA_MASTER_ENCRYPTION_KEY: ${CHIMERA_MASTER_ENCRYPTION_KEY:?set CHIMERA_MASTER_ENCRYPTION_KEY}
+      CHIMERA_LLM_PROVIDER: ${CHIMERA_LLM_PROVIDER:-replay}
+      CHIMERA_ANTHROPIC_API_KEY: ${CHIMERA_ANTHROPIC_API_KEY:-}
+      CHIMERA_LOG_FORMAT: json
+      CHIMERA_WORKER_CONCURRENCY: "6"
+    depends_on:
+      db: {condition: service_healthy}
+      api: {condition: service_started}
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: ops/docker/Dockerfile.frontend
+    environment:
+      # Server-side calls go to the api service; browser calls are proxied.
+      CHIMERA_API_BASE_URL: http://api:8000
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:8000
+    depends_on:
+      - api
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+
+volumes:
+  pgdata:

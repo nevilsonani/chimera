@@ -218,7 +218,7 @@ class AuthService:
             return key.to_principal()
 
     def _issue_pair(self, user: User) -> TokenPair:
-        access, expires = self._tokens.issue_access(
+        access, _expires = self._tokens.issue_access(
             subject=user.id, org_id=user.org_id, role=user.role.value, token_version=user.token_version
         )
         refresh, _ = self._tokens.issue_refresh(

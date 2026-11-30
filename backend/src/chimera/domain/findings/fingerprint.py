@@ -127,7 +127,7 @@ def cluster(fingerprints: list[Fingerprint], threshold: int = DEFAULT_HAMMING_TH
     """
     assignments: list[int] = [-1] * len(fingerprints)
     next_cluster = 0
-    for index, fingerprint in enumerate(fingerprints):
+    for index, _fp in enumerate(fingerprints):
         if assignments[index] != -1:
             continue
         assignments[index] = next_cluster

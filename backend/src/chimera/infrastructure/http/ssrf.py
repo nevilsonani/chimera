@@ -153,7 +153,7 @@ class SSRFGuard:
             except (socket.gaierror, OSError) as exc:
                 raise UnsafeTargetError(f"could not resolve host {host!r}", details={"host": host}) from exc
             if not addresses:
-                raise UnsafeTargetError(f"host {host!r} did not resolve to any address")
+                raise UnsafeTargetError(f"host {host!r} did not resolve to any address") from None
 
         for raw in addresses:
             ip = ipaddress.ip_address(raw)
